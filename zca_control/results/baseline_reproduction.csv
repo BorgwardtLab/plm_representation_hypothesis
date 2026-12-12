@@ -1,9 +1,0 @@
-quantity,max_abs_diff,tolerance,ok
-mutual k-NN,2.220446049250313e-16,1e-06,True
-precision@k,0.0,1e-06,True
-recall@k,0.0,1e-06,True
-CKA,2.836033625719381e-07,0.002,True
-transfer coverage / accuracy (%),0.0,1e-06,True
-AUROC,0.0,1e-06,True
-F1 (%),0.0,1e-06,True
-Mantel rho,0.0,1e-06,True
