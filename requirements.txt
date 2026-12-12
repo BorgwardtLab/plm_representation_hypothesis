@@ -1,0 +1,39 @@
+# Minimal env for the CPU-based analysis notebooks
+# (comparing_PLM_spaces, local_topology, outlier detection, diffpath analysis).
+# Excludes the deep-learning / embedding-generation stack (torch, transformers, tokenizers,
+# safetensors, huggingface_hub, sentencepiece, tiktoken, sympy, mpmath) — embeddings are
+# precomputed on the pool, so the analyses never import those. No GPU/CUDA or LaTeX packages
+# are involved. Versions pinned from the working env; pip resolves the transitive deps.
+
+# --- compute ---
+numpy==1.26.4
+scipy==1.17.0
+pandas==3.0.1
+scikit-learn==1.8.0
+statsmodels==0.14.6
+h5py==3.16.0
+
+# --- topological data analysis ---
+ripser==0.6.15
+persim==0.3.8
+
+# --- plotting ---
+matplotlib==3.10.8
+seaborn==0.13.2
+matplotlib-venn==1.1.2
+
+# --- annotation fetching (UniProt / g:Profiler) + utils ---
+requests==2.32.5
+tqdm==4.67.3
+
+# --- notebook runtime ---
+ipykernel==7.2.0
+
+# The local package itself (editable):
+
+# Not included (add back only if you run the auxiliary notebooks):
+#   PPI / graph:   gensim==4.4.0  node2vec==0.5.0  networkx==3.6.1  pydot==4.0.1
+#   GO enrichment: goatools==1.6.4
+#   gencode:       pyranges==0.1.4
+#   embedding gen: torch==2.10.0  transformers==5.3.0
+sympy>=1.12

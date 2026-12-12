@@ -1,0 +1,14 @@
+# local caches built by the notebooks (k-NN graphs, pool matrices, MMseqs2 output, annotations)
+.cache/
+# ZCA control outputs (whitened matrices, per-run pickles)
+results_zca/
+# environments and tooling
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.ruff_cache/
+.DS_Store
+CLAUDE.md
+.claude/

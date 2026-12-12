@@ -1,0 +1,8 @@
+# GPU environment for scripts/embedding/ (not needed for the analysis notebooks).
+torch>=2.2
+transformers>=4.40
+sentencepiece          # ProtT5 / ProstT5 tokenizers
+esm>=3.0               # EvolutionaryScale SDK, for ESM C (embed_proteomes_esmc.py)
+h5py
+numpy
+requests               # fetch_3di_foldseek.py (AlphaFold DB downloads)
