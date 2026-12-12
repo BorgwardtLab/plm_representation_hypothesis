@@ -45,8 +45,8 @@ All code reads from one data root, `/Volumes/pool-xenos/Data`, with this layout:
   nn_cache/  v2_cache/               (filled by the notebooks)
 ```
 
-Unpack the figshare deposit into `inputs/` and either create that directory or symlink it
-to wherever you keep the data (`ln -s /your/data /Volumes/pool-xenos/Data`). When the
+The figshare files are flat; sort them into `inputs/` as above (the pLDDT table goes to
+`/Volumes/pool-xenos/Results/`). Create that directory or symlink it to wherever you keep the data (`ln -s /your/data /Volumes/pool-xenos/Data`). When the
 root is missing, the annotation and neighbour caches fall back to `./.cache/` inside the
 repository; the embeddings and inputs have no fallback.
 
