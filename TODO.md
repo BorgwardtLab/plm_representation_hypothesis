@@ -9,4 +9,4 @@
   main pipeline is documented and tested end to end.
 - **pLDDT downloader.** The script that built `alphafold_plddt_all_species.csv` from the
   AlphaFold DB API is not in the repo; recover or rewrite it.
-- Fill in manuscript title, authors and citation in the README.
+- Add the preprint / paper reference and DOI to the README citation once available.
