@@ -47,13 +47,16 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+DATA_ROOT = os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data")
+
+
 def parse_args():
     p = argparse.ArgumentParser(description="ProtT5 proteome embedding pipeline")
-    p.add_argument("--fasta-dir", default="/Volumes/pool-xenos/Data/inputs/ape_proteomes",
+    p.add_argument("--fasta-dir", default=f"{DATA_ROOT}/inputs/ape_proteomes",
                    help="Directory with ape proteome FASTA files")
-    p.add_argument("--human-fasta", default="/Volumes/pool-xenos/Data/inputs/human_proteome.fasta",
+    p.add_argument("--human-fasta", default=f"{DATA_ROOT}/inputs/human_proteome.fasta",
                    help="Path to human proteome FASTA")
-    p.add_argument("--output", default="/Volumes/pool-xenos/Data/embeddings/proteome_embeddings_prott5.h5",
+    p.add_argument("--output", default=f"{DATA_ROOT}/embeddings/proteome_embeddings_prott5.h5",
                    help="Output HDF5 path")
     p.add_argument("--precision", choices=["fp16", "fp32"], default=None,
                    help="Model precision (default: fp32 on CUDA, fp16 on MPS/CPU)")

@@ -37,9 +37,9 @@ export HF_HOME=/Volumes/pool-xenos/.hf_cache
 source /Volumes/pool-xenos/.venv/bin/activate
 
 python scripts/embedding/embed_proteomes_prostt5.py \
-    --fasta-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-    --human-fasta /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
-    --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_prostt5_layers.h5 \
+    --fasta-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/ape_proteomes \
+    --human-fasta ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/human_proteome.fasta \
+    --output ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_prostt5_layers.h5 \
     --layers ${LAYERS} \
     --model-path Rostlab/ProstT5 \
     --precision fp32 \

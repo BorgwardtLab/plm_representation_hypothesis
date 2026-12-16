@@ -27,17 +27,21 @@ regenerate them is here, and the inputs are on figshare.
 | PLM embeddings (eleven HDF5 files, ~10 GB) | generated locally with `scripts/embedding/`, see step 1 |
 | Pfam, CATH and GO annotations | fetched from UniProt on first use and cached (`helper_functions.load_or_fetch_*`) |
 | Ensembl Compara orthologs (supplementary check only) | BioMart / Compara exports, see `orthology_ensembl.ipynb` |
-| Per-protein mean pLDDT of the AlphaFold models (`alphafold_plddt_all_species.csv`) | figshare deposit above; place it in `/Volumes/pool-xenos/Results/` |
+| Per-protein mean pLDDT of the AlphaFold models (`alphafold_plddt_all_species.csv`) | figshare deposit above |
+| UniRef50 cluster size per pool protein (`uniref50_cluster_size.csv`, supplementary depth analyses) | figshare deposit above |
 
-All code reads from one data root, `/Volumes/pool-xenos/Data`, with this layout:
+All code reads from one data root, given by the `PLM_DATA_ROOT` environment variable
+(default `/Volumes/pool-xenos/Data`), with this layout:
 
 ```
-/Volumes/pool-xenos/Data/
+$PLM_DATA_ROOT/
   inputs/
     human_proteome.fasta
     ape_proteomes/{pan_troglodytes,pan_paniscus,gorilla,pongo_abelii,nomascus_leucogenys}.fasta
     3di_fasta/{human,pan_troglodytes,pan_paniscus,gorilla,pongo_abelii,nomascus_leucogenys}_3di.fasta
     gene_one_per_gene_mapping.csv
+    alphafold_plddt_all_species.csv
+    uniref50_cluster_size.csv
     ensembl_compara/                 (optional, supplementary)
   embeddings/
     proteome_embeddings_{esm2_8m,esm2_35m,esm2_150m,esm2_650m,esm2_3b,esmc_300m,esmc_600m,
@@ -46,9 +50,14 @@ All code reads from one data root, `/Volumes/pool-xenos/Data`, with this layout:
   nn_cache/  v2_cache/               (filled by the notebooks)
 ```
 
-The figshare files are flat; sort them into `inputs/` as above (the pLDDT table goes to
-`/Volumes/pool-xenos/Results/`). Create that directory or symlink it to wherever you keep the data (`ln -s /your/data /Volumes/pool-xenos/Data`). When the
-root is missing, the annotation and neighbour caches fall back to `./.cache/` inside the
+The figshare files are flat; sort them into `inputs/` as above. Point the code at your copy
+with
+
+```bash
+export PLM_DATA_ROOT=/your/data        # before starting Jupyter or any script
+```
+
+When the root is missing, the annotation and neighbour caches fall back to `./.cache/` inside the
 repository; the embeddings and inputs have no fallback.
 
 ## Environment
@@ -63,6 +72,8 @@ pip install -r requirements.txt
 Embedding generation needs a GPU environment (`requirements-embed.txt`) and the
 pool-wide homology searches need [MMseqs2](https://github.com/soedinglab/MMseqs2)
 (v18) and [Foldseek](https://github.com/steineggerlab/foldseek) on the `PATH`.
+The SLURM wrappers under `scripts/embedding/slurm/` keep our cluster's venv, log and
+HuggingFace-cache paths; adapt those lines to your site, the data paths follow `PLM_DATA_ROOT`.
 
 ## Reproducing the analysis
 
@@ -76,7 +87,7 @@ sequences truncated at 2,000 residues, fp32). `scripts/embedding/slurm/` holds t
 jobs we used on a single H100; the plain commands are:
 
 ```bash
-S=scripts/embedding; IN=/Volumes/pool-xenos/Data/inputs; OUT=/Volumes/pool-xenos/Data/embeddings
+S=scripts/embedding; IN=$PLM_DATA_ROOT/inputs; OUT=$PLM_DATA_ROOT/embeddings
 A="--fasta-dir $IN/ape_proteomes --human-fasta $IN/human_proteome.fasta --precision fp32 --max-seq-len 2000"
 
 python $S/embed_proteomes_prott5.py  $A --model-path Rostlab/prot_t5_xl_uniref50 --output $OUT/proteome_embeddings_prott5.h5

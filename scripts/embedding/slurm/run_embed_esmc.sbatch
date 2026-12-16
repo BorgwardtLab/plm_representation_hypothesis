@@ -22,7 +22,7 @@ MODELS=(esmc_300m esmc_600m)
 DIMS=(960 1152)
 MODEL=${MODELS[$SLURM_ARRAY_TASK_ID]}
 DIM=${DIMS[$SLURM_ARRAY_TASK_ID]}
-OUTPUT=/Volumes/pool-xenos/Data/embeddings/proteome_embeddings_${MODEL}_layers.h5
+OUTPUT=${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_${MODEL}_layers.h5
 
 # Layers to save (embed_proteomes_*.py --layers): depths as a share of the transformer
 # blocks, or block indices. 100% is written as "embeddings" (the last layer, as before);
@@ -61,8 +61,8 @@ source /Volumes/pool-xenos/.venv-esm/bin/activate
 
 python scripts/embedding/embed_proteomes_esmc.py \
     --model "${MODEL}" \
-    --fasta-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-    --human-fasta /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
+    --fasta-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/ape_proteomes \
+    --human-fasta ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/human_proteome.fasta \
     --output "${OUTPUT}" \
     --layers ${LAYERS} \
     --precision fp32 \

@@ -22,7 +22,7 @@ with the representatives:
 
 Usage:
     python scripts/build_gene_representatives.py \
-        --output /Volumes/pool-xenos/Data/inputs/gene_one_per_gene_mapping.csv
+        --output $PLM_DATA_ROOT/inputs/gene_one_per_gene_mapping.csv
 """
 import argparse
 import os
@@ -30,7 +30,8 @@ import re
 
 import pandas as pd
 
-INPUT_DIR = "/Volumes/pool-xenos/Data/inputs"
+DATA_ROOT = os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data")
+INPUT_DIR = f"{DATA_ROOT}/inputs"
 
 # fasta file (relative to INPUT_DIR) -> species key used across the notebooks
 SPECIES_FILES = {

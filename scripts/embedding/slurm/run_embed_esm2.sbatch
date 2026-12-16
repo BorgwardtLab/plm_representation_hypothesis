@@ -39,9 +39,9 @@ export HF_HUB_CACHE=/Volumes/pool-xenos/.hf_cache/hub
 source /Volumes/pool-xenos/.venv/bin/activate
 
 /usr/bin/time -v python scripts/embedding/embed_proteomes_esm2.py \
-    --fasta-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-    --human-fasta /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
-    --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_esm2_3b_layers.h5 \
+    --fasta-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/ape_proteomes \
+    --human-fasta ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/human_proteome.fasta \
+    --output ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_esm2_3b_layers.h5 \
     --layers ${LAYERS} \
     --model facebook/esm2_t36_3B_UR50D \
     --precision fp32 \

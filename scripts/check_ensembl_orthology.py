@@ -15,7 +15,7 @@ and, over all cross-species pairs in the pool:
   - symbol pairs confirmed by Ensembl, Ensembl pairs not symbol-matched, and the overlap
     restricted to proteins that both have an Ensembl gene (the fair comparison)
 
-BioMart downloads are cached as TSVs under /Volumes/pool-xenos/Data/inputs/ensembl_compara
+BioMart downloads are cached as TSVs under <data root>/inputs/ensembl_compara
 (falls back to .cache/ensembl_compara); delete them to re-pull.
 
 Usage:
@@ -35,9 +35,10 @@ import numpy as np
 import pandas as pd
 
 POOL_ACCS = Path(".cache/pool_matrices/codinggenes_accs.npy")      # strict pool (accs_cg)
-GENE_MAP  = "/Volumes/pool-xenos/Data/inputs/gene_one_per_gene_mapping.csv"
-CACHE     = (Path("/Volumes/pool-xenos/Data/inputs/ensembl_compara")
-             if Path("/Volumes/pool-xenos/Data/inputs").exists() else Path(".cache/ensembl_compara"))
+DATA_ROOT = Path(os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data"))
+GENE_MAP  = str(DATA_ROOT / "inputs" / "gene_one_per_gene_mapping.csv")
+CACHE     = ((DATA_ROOT / "inputs" / "ensembl_compara")
+             if (DATA_ROOT / "inputs").exists() else Path(".cache/ensembl_compara"))
 MART      = "https://www.ensembl.org/biomart/martservice"
 
 # pool species key -> Ensembl BioMart short name

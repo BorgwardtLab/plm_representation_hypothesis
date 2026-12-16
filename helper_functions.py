@@ -17,6 +17,10 @@ import time
 from collections import Counter
 from pathlib import Path
 
+# Data root: every input, embedding and persistent cache lives under this directory.
+# Override with the PLM_DATA_ROOT environment variable (see README).
+DATA_ROOT = Path(os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data"))
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -47,18 +51,18 @@ SP_NICE = {
 
 # ─── Annotation cache paths ───────────────────────────────────────────────────
 # Persistent on-disk cache of UniProt → Pfam domain sets.
-# Primary: external pool drive (matches the embeddings location).
+# Primary: the data root (matches the embeddings location).
 # Fallback: local cache under the repo so notebooks still work when the drive
 # is not mounted. Both paths are checked by load_or_fetch_pfam_domains().
-PFAM_CACHE_PATH_PRIMARY  = "/Volumes/pool-xenos/Data/annotations/pfam_domains.pkl"
+PFAM_CACHE_PATH_PRIMARY  = str(DATA_ROOT / "annotations/pfam_domains.pkl")
 PFAM_CACHE_PATH_FALLBACK = str(Path(__file__).parent / ".cache" / "pfam_domains.pkl")
 
 # CATH fold superfamilies are stored in UniProt as ``Gene3D`` cross-references.
-CATH_CACHE_PATH_PRIMARY  = "/Volumes/pool-xenos/Data/annotations/cath_domains.pkl"
+CATH_CACHE_PATH_PRIMARY  = str(DATA_ROOT / "annotations/cath_domains.pkl")
 CATH_CACHE_PATH_FALLBACK = str(Path(__file__).parent / ".cache" / "cath_domains.pkl")
 
 # GO Biological Process terms (filtered by evidence code, see fetch_go_bp_batch).
-GO_BP_CACHE_PATH_PRIMARY  = "/Volumes/pool-xenos/Data/annotations/go_bp_terms.pkl"
+GO_BP_CACHE_PATH_PRIMARY  = str(DATA_ROOT / "annotations/go_bp_terms.pkl")
 GO_BP_CACHE_PATH_FALLBACK = str(Path(__file__).parent / ".cache" / "go_bp_terms.pkl")
 
 # Local cache of the go-basic.obo ontology (≈40 MB, download-once).
@@ -66,7 +70,7 @@ GO_OBO_CACHE_PATH = str(Path(__file__).parent / ".cache" / "go-basic.obo")
 GO_OBO_URL        = "http://purl.obolibrary.org/obo/go/go-basic.obo"
 
 # kNN caches (per-PLM, per-k); stored as compressed .npz with self removed.
-NN_CACHE_DIR_PRIMARY  = "/Volumes/pool-xenos/Data/nn_cache"
+NN_CACHE_DIR_PRIMARY  = str(DATA_ROOT / "nn_cache")
 NN_CACHE_DIR_FALLBACK = str(Path(__file__).parent / ".cache" / "nn_cache")
 
 
@@ -96,7 +100,7 @@ def _cache_candidates(filename, primary, fallback, cache_dir=None):
     return write, [write, other]
 
 # Pfam family names (InterPro REST API), persistent cache.
-PFAM_NAMES_CACHE_PATH_PRIMARY  = "/Volumes/pool-xenos/Data/annotations/pfam_names.pkl"
+PFAM_NAMES_CACHE_PATH_PRIMARY  = str(DATA_ROOT / "annotations/pfam_names.pkl")
 PFAM_NAMES_CACHE_PATH_FALLBACK = str(Path(__file__).parent / ".cache" / "pfam_names.pkl")
 
 # Evidence codes we trust: experimental + curator-asserted + phylogenetic.
@@ -1172,7 +1176,7 @@ def load_or_build_nn_cache(plm, accs_p, X_p, k_probe, cache_dir=None,
 # Generic pickle cache with signature-based invalidation
 # ═══════════════════════════════════════════════════════════════════════════════
 
-GENERIC_CACHE_DIR_PRIMARY  = "/Volumes/pool-xenos/Data/v2_cache"
+GENERIC_CACHE_DIR_PRIMARY  = str(DATA_ROOT / "v2_cache")
 GENERIC_CACHE_DIR_FALLBACK = str(Path(__file__).parent / ".cache" / "v2_cache")
 
 
@@ -1319,7 +1323,7 @@ def load_or_fetch_pfam_descriptions(pfam_ids, cache_path=None, verbose=True):
 # The BioMart tables (UniProt <-> Ensembl gene xrefs, and Compara orthologs between every
 # pair of the six species) are downloaded and cached by scripts/check_ensembl_orthology.py;
 # this only reads that cache.
-ENSEMBL_COMPARA_DIR_PRIMARY  = "/Volumes/pool-xenos/Data/inputs/ensembl_compara"
+ENSEMBL_COMPARA_DIR_PRIMARY  = str(DATA_ROOT / "inputs/ensembl_compara")
 ENSEMBL_COMPARA_DIR_FALLBACK = str(Path(__file__).parent / ".cache" / "ensembl_compara")
 ENSEMBL_SHORT = {"human": "hsapiens", "chimpanzee": "ptroglodytes", "bonobo": "ppaniscus",
                  "gorilla": "ggorilla", "orangutan": "pabelii", "gibbon": "nleucogenys"}
@@ -1372,3 +1376,26 @@ def load_ensembl_ortholog_pairs(accs, species_of, cache_dir=None):
     pairs = pd.DataFrame([(xa, xb, sa, sb, t) for (xa, xb), (sa, sb, t) in rows.items()],
                          columns=["acc_a", "acc_b", "sp_a", "sp_b", "orthology_type"])
     return pairs, acc2gene
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# UniRef50 cluster sizes (family-depth proxy, supplementary analyses)
+# ───────────────────────────────────────────────────────────────────────────────
+UNIREF50_SIZE_CSV      = str(DATA_ROOT / "inputs" / "uniref50_cluster_size.csv")
+UNIREF50_SIZE_FALLBACK = str(Path(__file__).parent / ".cache" / "uniref50_cluster_size.pkl")
+
+
+def load_uniref50_sizes():
+    """accession -> UniRef50 cluster size (int) for the pool proteins.
+
+    Reads ``inputs/uniref50_cluster_size.csv`` from the data root (figshare deposit); falls
+    back to the legacy pickle under ``.cache/`` if present.
+    """
+    if os.path.exists(UNIREF50_SIZE_CSV):
+        t = pd.read_csv(UNIREF50_SIZE_CSV)
+        return dict(zip(t["accession"], t["uniref50_cluster_size"].astype(int)))
+    if os.path.exists(UNIREF50_SIZE_FALLBACK):
+        with open(UNIREF50_SIZE_FALLBACK, "rb") as fh:
+            return pickle.load(fh)
+    raise FileNotFoundError(f"{UNIREF50_SIZE_CSV} missing -- download uniref50_cluster_size.csv "
+                            "from the figshare deposit into <data root>/inputs/")

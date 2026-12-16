@@ -56,18 +56,21 @@ SP_FILES = {
 }
 
 
+DATA_ROOT = os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data")
+
+
 def parse_args():
     p = argparse.ArgumentParser(description="SaProt proteome embedding pipeline")
     p.add_argument("--model", default=DEFAULT_MODEL,
                    help="SaProt checkpoint (HF name or local dir)")
-    p.add_argument("--aa-dir", default="/Volumes/pool-xenos/Data/inputs/ape_proteomes",
+    p.add_argument("--aa-dir", default=f"{DATA_ROOT}/inputs/ape_proteomes",
                    help="Directory with ape amino-acid proteome FASTAs")
-    p.add_argument("--human-aa", default="/Volumes/pool-xenos/Data/inputs/human_proteome.fasta",
+    p.add_argument("--human-aa", default=f"{DATA_ROOT}/inputs/human_proteome.fasta",
                    help="Human amino-acid proteome FASTA")
-    p.add_argument("--tdi-dir", default="/Volumes/pool-xenos/Data/inputs/3di_fasta",
+    p.add_argument("--tdi-dir", default=f"{DATA_ROOT}/inputs/3di_fasta",
                    help="Directory with per-residue 3Di FASTAs (*_3di.fasta)")
     p.add_argument("--output",
-                   default="/Volumes/pool-xenos/Data/embeddings/proteome_embeddings_saprot_650m.h5")
+                   default=f"{DATA_ROOT}/embeddings/proteome_embeddings_saprot_650m.h5")
     p.add_argument("--species", nargs="+", default=None,
                    help="Subset of species to embed (default: all)")
     p.add_argument("--precision", choices=["fp16", "bf16", "fp32"], default=None,

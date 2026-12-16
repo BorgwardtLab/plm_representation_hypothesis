@@ -18,13 +18,15 @@ import pickle
 from pathlib import Path
 
 import numpy as np
+import os
+
 import pandas as pd
 from scipy import sparse
 
 ROOT = Path(__file__).resolve().parent.parent
 NN_CACHE = ROOT / ".cache/nn_cache"
 ACCS_NPY = ROOT / ".cache/pool_matrices/codinggenes_accs.npy"
-GENE_MAP = Path("/Volumes/pool-xenos/Data/inputs/gene_one_per_gene_mapping.csv")
+GENE_MAP = Path(os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data")) / "inputs" / "gene_one_per_gene_mapping.csv"
 HOMOLOG_NPZ = ROOT / ".cache/mmseqs_pool/poolwide_aa_rep_homolog_graph_ms5000.npz"
 OUT = ROOT / "paper/data/rank_composition_codinggenes"
 SPACES = ["ESM2-8M", "ESM2-35M", "ESM2-150M", "ESM2", "ESM2-3B", "ESMC-300M", "ESMC-600M",

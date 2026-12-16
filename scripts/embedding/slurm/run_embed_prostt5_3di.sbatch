@@ -38,8 +38,8 @@ source /Volumes/pool-xenos/.venv/bin/activate
 
 python scripts/embedding/embed_proteomes_prostt5.py \
     --mode 3di \
-    --3di-dir /Volumes/pool-xenos/Data/inputs/3di_fasta \
-    --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_prostt5_3di_layers.h5 \
+    --3di-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/3di_fasta \
+    --output ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_prostt5_3di_layers.h5 \
     --layers ${LAYERS} \
     --model-path Rostlab/ProstT5 \
     --precision fp32 \

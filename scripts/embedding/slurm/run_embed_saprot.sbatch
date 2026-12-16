@@ -57,10 +57,10 @@ fi
 cd /Volumes/pool-xenos
 python scripts/embedding/embed_proteomes_saprot.py \
     --model "$MODEL_ARG" \
-    --aa-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-    --human-aa /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
-    --tdi-dir /Volumes/pool-xenos/Data/inputs/3di_fasta \
-    --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_saprot_650m_layers.h5 \
+    --aa-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/ape_proteomes \
+    --human-aa ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/human_proteome.fasta \
+    --tdi-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/3di_fasta \
+    --output ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_saprot_650m_layers.h5 \
     --layers ${LAYERS} \
     --precision fp32 \
     --max-tokens 16000 \

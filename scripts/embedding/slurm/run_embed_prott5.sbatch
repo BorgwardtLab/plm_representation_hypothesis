@@ -24,9 +24,9 @@ source /Volumes/pool-xenos/.venv/bin/activate
 # Run embedding for ALL species (human + apes)
 cd /Volumes/pool-xenos
 python scripts/embedding/embed_proteomes_prott5.py \
-    --fasta-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-    --human-fasta /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
-    --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_prott5_layers.h5 \
+    --fasta-dir ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/ape_proteomes \
+    --human-fasta ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/inputs/human_proteome.fasta \
+    --output ${PLM_DATA_ROOT:-/Volumes/pool-xenos/Data}/embeddings/proteome_embeddings_prott5_layers.h5 \
     --layers ${LAYERS} \
     --model-path /Volumes/pool-xenos/prot_t5_xl_uniref50 \
     --precision fp32 \

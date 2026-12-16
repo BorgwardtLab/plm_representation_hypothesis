@@ -18,19 +18,19 @@ O(L^2) attention cost (default 2000, matching the ProtT5 CUDA run).
 
 Usage (server / CUDA -- the intended path):
     python scripts/embed_proteomes_esm2.py \
-        --fasta-dir /Volumes/pool-xenos/Data/inputs/ape_proteomes \
-        --human-fasta /Volumes/pool-xenos/Data/inputs/human_proteome.fasta \
-        --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_esm2_650m.h5
+        --fasta-dir $PLM_DATA_ROOT/inputs/ape_proteomes \
+        --human-fasta $PLM_DATA_ROOT/inputs/human_proteome.fasta \
+        --output $PLM_DATA_ROOT/embeddings/proteome_embeddings_esm2_650m.h5
 
 Stronger 3B space (needs a capable GPU / more VRAM):
     python scripts/embed_proteomes_esm2.py \
         --model facebook/esm2_t36_3B_UR50D \
-        --output /Volumes/pool-xenos/Data/embeddings/proteome_embeddings_esm2_3b.h5 \
+        --output $PLM_DATA_ROOT/embeddings/proteome_embeddings_esm2_3b.h5 \
         --max-tokens 4000
 
 Smoke test on one species first:
     python scripts/embed_proteomes_esm2.py --species human \
-        --output /Volumes/pool-xenos/Data/embeddings/esm2_human_only.h5
+        --output $PLM_DATA_ROOT/embeddings/esm2_human_only.h5
 
 Intermediate layers (--layers): one forward pass, one dataset per requested layer.
     --layers 25% 50% 75% 100%   -> embeddings_d25, embeddings_d50, embeddings_d75, embeddings
@@ -50,19 +50,22 @@ from transformers import AutoTokenizer, EsmModel
 DEFAULT_MODEL = "facebook/esm2_t33_650M_UR50D"   # 650M, 1280-d
 
 
+DATA_ROOT = os.environ.get("PLM_DATA_ROOT", "/Volumes/pool-xenos/Data")
+
+
 def parse_args():
     p = argparse.ArgumentParser(description="ESM-2 proteome embedding pipeline")
     p.add_argument("--model", default=DEFAULT_MODEL,
                    help="HF ESM-2 checkpoint (e.g. facebook/esm2_t33_650M_UR50D "
                         "[1280-d], facebook/esm2_t36_3B_UR50D [2560-d])")
     p.add_argument("--fasta-dir",
-                   default="/Volumes/pool-xenos/Data/inputs/ape_proteomes",
+                   default=f"{DATA_ROOT}/inputs/ape_proteomes",
                    help="Directory with ape proteome FASTA files")
     p.add_argument("--human-fasta",
-                   default="/Volumes/pool-xenos/Data/inputs/human_proteome.fasta",
+                   default=f"{DATA_ROOT}/inputs/human_proteome.fasta",
                    help="Path to human proteome FASTA")
     p.add_argument("--output",
-                   default="/Volumes/pool-xenos/Data/embeddings/proteome_embeddings_esm2_650m.h5",
+                   default=f"{DATA_ROOT}/embeddings/proteome_embeddings_esm2_650m.h5",
                    help="Output HDF5 path")
     p.add_argument("--accessions", default=None,
                    help="Text file with one UniProt accession per line: embed only these "
